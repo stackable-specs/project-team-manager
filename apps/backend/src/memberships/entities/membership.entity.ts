@@ -11,6 +11,9 @@ import type { UserEntity } from '../../users/entities/user.entity';
 
 export enum MembershipRole {
   COACH = 'coach',
+  ASSISTANT_COACH = 'assistant_coach',
+  TEAM_MANAGER = 'team_manager',
+  SCOREKEEPER = 'scorekeeper',
   PLAYER = 'player',
   PARENT = 'parent',
 }

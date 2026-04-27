@@ -1,4 +1,4 @@
-export type Role = 'coach' | 'player' | 'parent';
+export type Role = 'coach' | 'assistant_coach' | 'team_manager' | 'scorekeeper' | 'player' | 'parent';
 export type EventType = 'game' | 'practice' | 'meeting' | 'other';
 export type RsvpStatus = 'going' | 'not_going' | 'maybe';
 export type AnnouncementAudience = 'all' | 'players' | 'parents';
@@ -17,6 +17,7 @@ export interface Team {
   name: string;
   sport?: string;
   createdAt: string;
+  memberships?: Membership[];
 }
 
 export interface Membership {

@@ -1,14 +1,17 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
   Request,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { UserEntity } from '../users/entities/user.entity';
 import { CreateTeamDto } from './dto/create-team.dto';
@@ -37,7 +40,20 @@ export class TeamsController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.teamsService.findOne(id);
+  findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Request() req: { user: UserEntity },
+  ) {
+    return this.teamsService.findOne(id, req.user.id);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'Team soft-deleted' })
+  remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Request() req: { user: UserEntity },
+  ) {
+    return this.teamsService.remove(id, req.user.id);
   }
 }

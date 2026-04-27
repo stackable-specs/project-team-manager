@@ -6,7 +6,7 @@
   "type": "object",
   "properties": {
     "id":        { "type": "string", "format": "uuid" },
-    "name":      { "type": "string" },
+    "name":      { "type": "string", "maxLength": 100 },
     "sport":     { "type": "string" },
     "createdAt": { "type": "string", "format": "date-time" }
   },

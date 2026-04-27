@@ -23,15 +23,19 @@ export function DashboardPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTeamName.trim()) return;
+    if (!newTeamName.trim()) {
+      setError('Team name is required');
+      return;
+    }
     try {
       const team = await api.post<Team>('/teams', { name: newTeamName.trim() });
       setTeams((prev) => [...prev, team]);
       setNewTeamName('');
       setCreating(false);
       navigate(`/teams/${team.id}`);
-    } catch {
-      setError('Failed to create team');
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      setError(status === 409 ? 'A team with that name already exists' : 'Failed to create team');
     }
   };
 
@@ -66,14 +70,21 @@ export function DashboardPage() {
         <form onSubmit={handleCreate} className="card bg-base-100 shadow mb-6 p-4">
           <h2 className="font-semibold mb-3">Create a new team</h2>
           <div className="flex gap-2">
-            <input
-              type="text"
-              className="input input-bordered flex-1"
-              placeholder="Team name"
-              value={newTeamName}
-              onChange={(e) => setNewTeamName(e.target.value)}
-              autoFocus
-            />
+            <div className="flex-1">
+              <input
+                type="text"
+                className="input input-bordered w-full"
+                placeholder="Team name"
+                value={newTeamName}
+                maxLength={100}
+                onChange={(e) => { setNewTeamName(e.target.value); setError(''); }}
+                onBlur={(e) => setNewTeamName(e.target.value.trim())}
+                autoFocus
+              />
+              <p className={`text-xs mt-1 text-right ${newTeamName.length >= 90 ? 'text-warning font-semibold' : 'text-base-content/40'}`}>
+                {newTeamName.length}/100
+              </p>
+            </div>
             <button type="submit" className="btn btn-primary">Create</button>
             <button type="button" className="btn btn-ghost" onClick={() => setCreating(false)}>
               Cancel

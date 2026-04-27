@@ -8,7 +8,7 @@
     "id":       { "type": "string", "format": "uuid" },
     "teamId":   { "type": "string", "format": "uuid" },
     "userId":   { "type": "string", "format": "uuid" },
-    "role":     { "type": "string", "enum": ["coach", "player", "parent"] },
+    "role":     { "type": "string", "enum": ["coach", "assistant_coach", "team_manager", "scorekeeper", "player", "parent"] },
     "joinedAt": { "type": "string", "format": "date-time" }
   },
   "required": ["id", "teamId", "userId", "role", "joinedAt"],

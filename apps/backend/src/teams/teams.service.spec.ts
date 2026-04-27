@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { MembershipEntity, MembershipRole } from '../memberships/entities/membership.entity';
@@ -10,6 +10,7 @@ const mockRepo = () => ({
   save: jest.fn(),
   findOne: jest.fn(),
   findOneBy: jest.fn(),
+  softDelete: jest.fn(),
   createQueryBuilder: jest.fn(),
 });
 
@@ -62,6 +63,34 @@ describe('TeamsService', () => {
       teamRepo.findOne.mockResolvedValue(null);
 
       await expect(teamsService.findOne('nonexistent')).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('remove', () => {
+    it('soft-deletes when user is a coach', async () => {
+      const team = { id: 'team-uuid', name: 'Hawks' };
+      const membership = { teamId: 'team-uuid', userId: 'user-1', role: MembershipRole.COACH };
+      teamRepo.findOne.mockResolvedValue(team);
+      membershipRepo.findOne.mockResolvedValue(membership);
+      teamRepo.softDelete.mockResolvedValue({ affected: 1 });
+
+      await expect(teamsService.remove('team-uuid', 'user-1')).resolves.toBeUndefined();
+      expect(teamRepo.softDelete).toHaveBeenCalledWith('team-uuid');
+    });
+
+    it('throws NotFoundException when team does not exist', async () => {
+      teamRepo.findOne.mockResolvedValue(null);
+
+      await expect(teamsService.remove('nonexistent', 'user-1')).rejects.toThrow(NotFoundException);
+    });
+
+    it('throws ForbiddenException when user is not a coach', async () => {
+      const team = { id: 'team-uuid', name: 'Hawks' };
+      teamRepo.findOne.mockResolvedValue(team);
+      membershipRepo.findOne.mockResolvedValue(null);
+
+      await expect(teamsService.remove('team-uuid', 'user-1')).rejects.toThrow(ForbiddenException);
+      expect(teamRepo.softDelete).not.toHaveBeenCalled();
     });
   });
 });

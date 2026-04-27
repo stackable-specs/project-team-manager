@@ -1,13 +1,26 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
-import type { Announcement, Team } from '../types/api';
+import type { Announcement, Role, Team } from '../types/api';
+
+const ROLE_LABELS: Record<Role, string> = {
+  coach: 'Head Coach',
+  assistant_coach: 'Assistant Coach',
+  team_manager: 'Team Manager',
+  scorekeeper: 'Scorekeeper',
+  player: 'Player',
+  parent: 'Parent',
+};
+
+const STAFF_ROLES: Role[] = ['coach', 'assistant_coach', 'team_manager', 'scorekeeper'];
 
 export function TeamPage() {
   const { teamId } = useParams<{ teamId: string }>();
+  const navigate = useNavigate();
   const [team, setTeam] = useState<Team | null>(null);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
+  const [accessDenied, setAccessDenied] = useState(false);
 
   useEffect(() => {
     if (!teamId) return;
@@ -19,7 +32,12 @@ export function TeamPage() {
         setTeam(t);
         setAnnouncements(a);
       })
-      .catch(console.error)
+      .catch((err: { status?: number }) => {
+        if (err.status === 403) {
+          setAccessDenied(true);
+          setTimeout(() => navigate('/'), 2000);
+        }
+      })
       .finally(() => setLoading(false));
   }, [teamId]);
 
@@ -27,6 +45,14 @@ export function TeamPage() {
     return (
       <div className="flex justify-center py-20">
         <span className="loading loading-spinner loading-lg" />
+      </div>
+    );
+  }
+
+  if (accessDenied) {
+    return (
+      <div role="alert" className="alert alert-error">
+        You don&apos;t have access to this team. Redirecting home…
       </div>
     );
   }
@@ -64,6 +90,42 @@ export function TeamPage() {
           </div>
         </div>
       </div>
+
+      <section className="mb-8">
+        <h2 className="text-xl font-semibold mb-4">Staff & Coaches</h2>
+        {(team.memberships ?? []).filter((m) => STAFF_ROLES.includes(m.role)).length === 0 ? (
+          <p className="text-base-content/60">No coaches assigned yet.</p>
+        ) : (
+          <div className="space-y-2">
+            {(team.memberships ?? [])
+              .filter((m) => STAFF_ROLES.includes(m.role))
+              .map((m) => (
+                <div key={m.id} className="flex items-center gap-3 p-3 bg-base-100 rounded-lg shadow-sm">
+                  <span className="font-medium">{m.user?.displayName ?? m.userId}</span>
+                  <span className="badge badge-ghost badge-sm">{ROLE_LABELS[m.role] ?? m.role}</span>
+                </div>
+              ))}
+          </div>
+        )}
+      </section>
+
+      <section className="mb-8">
+        <h2 className="text-xl font-semibold mb-4">Players</h2>
+        {(team.memberships ?? []).filter((m) => m.role === 'player').length === 0 ? (
+          <p className="text-base-content/60">No players on the roster yet.</p>
+        ) : (
+          <div className="space-y-2">
+            {(team.memberships ?? [])
+              .filter((m) => m.role === 'player')
+              .map((m) => (
+                <div key={m.id} className="flex items-center gap-3 p-3 bg-base-100 rounded-lg shadow-sm">
+                  <span className="font-medium">{m.user?.displayName ?? m.userId}</span>
+                  <span className="badge badge-ghost badge-sm">{ROLE_LABELS[m.role] ?? m.role}</span>
+                </div>
+              ))}
+          </div>
+        )}
+      </section>
 
       <section>
         <h2 className="text-xl font-semibold mb-4">Announcements</h2>
