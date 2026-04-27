@@ -1,1 +1,11 @@
 .tmp
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+*.log
+.pnpm-store/
+.cache/
+.turbo/
