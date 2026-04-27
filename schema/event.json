@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "team-manager/schema/event",
+  "title": "Event",
+  "description": "Any scheduled team activity: game, practice, meeting, or other. Recurring events share a parentEventId.",
+  "type": "object",
+  "properties": {
+    "id":             { "type": "string", "format": "uuid" },
+    "teamId":         { "type": "string", "format": "uuid" },
+    "seasonId":       { "type": "string", "format": "uuid" },
+    "type":           { "type": "string", "enum": ["game", "practice", "meeting", "other"] },
+    "title":          { "type": "string" },
+    "startsAt":       { "type": "string", "format": "date-time" },
+    "endsAt":         { "type": "string", "format": "date-time" },
+    "location":       { "type": "string" },
+    "opponent":       { "type": "string", "description": "Opposing team name; only meaningful for game events." },
+    "notes":          { "type": "string" },
+    "recurrenceRule": { "type": "string", "description": "iCal RRULE string; present only on the first occurrence of a recurring series." },
+    "parentEventId":  { "type": "string", "format": "uuid", "description": "ID of the first occurrence; set on all subsequent instances of a recurring series." }
+  },
+  "required": ["id", "teamId", "seasonId", "type", "title", "startsAt"],
+  "additionalProperties": false
+}

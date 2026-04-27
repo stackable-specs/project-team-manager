@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "team-manager/schema/announcement",
+  "title": "Announcement",
+  "description": "A message broadcast to a subset of team members by a coach.",
+  "type": "object",
+  "properties": {
+    "id":           { "type": "string", "format": "uuid" },
+    "teamId":       { "type": "string", "format": "uuid" },
+    "authorUserId": { "type": "string", "format": "uuid" },
+    "title":        { "type": "string" },
+    "body":         { "type": "string" },
+    "audience":     { "type": "string", "enum": ["all", "players", "parents"] },
+    "urgent":       { "type": "boolean", "default": false },
+    "publishedAt":  { "type": "string", "format": "date-time" }
+  },
+  "required": ["id", "teamId", "authorUserId", "title", "body", "audience", "publishedAt"],
+  "additionalProperties": false
+}

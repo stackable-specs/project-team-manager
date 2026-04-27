@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "team-manager/schema/guardian-link",
+  "title": "GuardianLink",
+  "description": "Authorizes a parent User to RSVP and receive updates on behalf of a PlayerProfile.",
+  "type": "object",
+  "properties": {
+    "id":              { "type": "string", "format": "uuid" },
+    "parentUserId":    { "type": "string", "format": "uuid" },
+    "playerProfileId": { "type": "string", "format": "uuid" }
+  },
+  "required": ["id", "parentUserId", "playerProfileId"],
+  "additionalProperties": false
+}

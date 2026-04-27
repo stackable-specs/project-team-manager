@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "team-manager/schema/rsvp",
+  "title": "RSVP",
+  "description": "A player's stated availability for an event. Parents submit on behalf of their linked player.",
+  "type": "object",
+  "properties": {
+    "id":                { "type": "string", "format": "uuid" },
+    "eventId":           { "type": "string", "format": "uuid" },
+    "playerProfileId":   { "type": "string", "format": "uuid" },
+    "respondedByUserId": { "type": "string", "format": "uuid", "description": "The User who submitted this RSVP; may be the parent." },
+    "status":            { "type": "string", "enum": ["going", "not_going", "maybe"] },
+    "respondedAt":       { "type": "string", "format": "date-time" }
+  },
+  "required": ["id", "eventId", "playerProfileId", "respondedByUserId", "status", "respondedAt"],
+  "additionalProperties": false
+}

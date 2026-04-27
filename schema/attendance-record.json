@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "team-manager/schema/attendance-record",
+  "title": "AttendanceRecord",
+  "description": "Coach's actual presence/absence mark for a player at an event. Written after the event; contrasts with the pre-event RSVP.",
+  "type": "object",
+  "properties": {
+    "id":               { "type": "string", "format": "uuid" },
+    "eventId":          { "type": "string", "format": "uuid" },
+    "playerProfileId":  { "type": "string", "format": "uuid" },
+    "present":          { "type": "boolean" },
+    "recordedByUserId": { "type": "string", "format": "uuid" },
+    "recordedAt":       { "type": "string", "format": "date-time" }
+  },
+  "required": ["id", "eventId", "playerProfileId", "present", "recordedByUserId", "recordedAt"],
+  "additionalProperties": false
+}

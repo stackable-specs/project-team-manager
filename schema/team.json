@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "team-manager/schema/team",
+  "title": "Team",
+  "description": "A named group organized around a sport. One team spans multiple seasons.",
+  "type": "object",
+  "properties": {
+    "id":        { "type": "string", "format": "uuid" },
+    "name":      { "type": "string" },
+    "sport":     { "type": "string" },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "required": ["id", "name", "createdAt"],
+  "additionalProperties": false
+}

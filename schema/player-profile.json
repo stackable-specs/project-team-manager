@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "team-manager/schema/player-profile",
+  "title": "PlayerProfile",
+  "description": "Sport-specific details for a player on a team. Separate from User so a player can have different numbers/positions per team.",
+  "type": "object",
+  "properties": {
+    "id":           { "type": "string", "format": "uuid" },
+    "teamId":       { "type": "string", "format": "uuid" },
+    "userId":       { "type": "string", "format": "uuid" },
+    "jerseyNumber": { "type": "integer", "minimum": 0 },
+    "position":     { "type": "string" }
+  },
+  "required": ["id", "teamId", "userId"],
+  "additionalProperties": false
+}

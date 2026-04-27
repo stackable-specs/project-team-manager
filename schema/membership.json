@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "team-manager/schema/membership",
+  "title": "Membership",
+  "description": "Associates a User with a Team and grants them a role. One user may hold multiple roles across teams.",
+  "type": "object",
+  "properties": {
+    "id":       { "type": "string", "format": "uuid" },
+    "teamId":   { "type": "string", "format": "uuid" },
+    "userId":   { "type": "string", "format": "uuid" },
+    "role":     { "type": "string", "enum": ["coach", "player", "parent"] },
+    "joinedAt": { "type": "string", "format": "date-time" }
+  },
+  "required": ["id", "teamId", "userId", "role", "joinedAt"],
+  "additionalProperties": false
+}
