@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, type NestModule, RequestMethod } from '@nestjs/common';
+import { SanitizeBodyMiddleware } from './common/middleware/sanitize-body.middleware';
 import { ConfigModule } from '@nestjs/config';
 import { AnnouncementsModule } from './announcements/announcements.module';
 import { AttendanceModule } from './attendance/attendance.module';
@@ -39,4 +40,10 @@ import { UsersModule } from './users/users.module';
     InvitesModule,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer
+      .apply(SanitizeBodyMiddleware)
+      .forRoutes({ path: '*', method: RequestMethod.ALL });
+  }
+}

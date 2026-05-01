@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Request, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { UserEntity } from '../users/entities/user.entity';
@@ -23,7 +32,10 @@ export class GuardianLinksController {
   }
 
   @Get('my-players')
-  findMyPlayers(@Request() req: { user: UserEntity }) {
-    return this.guardianLinksService.findLinkedPlayers(req.user.id);
+  findMyPlayers(
+    @Param('teamId', ParseUUIDPipe) teamId: string,
+    @Request() req: { user: UserEntity },
+  ) {
+    return this.guardianLinksService.findLinkedPlayers(req.user.id, teamId);
   }
 }

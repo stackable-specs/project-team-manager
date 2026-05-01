@@ -43,12 +43,12 @@ export class RsvpService {
     return this.rsvpRepo.save(rsvp);
   }
 
-  async findForEvent(teamId: string, eventId: string): Promise<{
+  async findForEvent(teamId: string, eventId: string, userId: string): Promise<{
     responded: RsvpEntity[];
     notResponded: string[];
   }> {
     await this.eventsService.findOne(eventId, teamId);
-    const allProfiles = await this.playerProfilesService.findAll(teamId);
+    const allProfiles = await this.playerProfilesService.findAll(teamId, userId);
     const rsvps = await this.rsvpRepo.find({
       where: { eventId },
       relations: ['playerProfile'],
@@ -71,7 +71,7 @@ export class RsvpService {
 
     if (profile?.id === playerProfileId) return;
 
-    const links = await this.guardianLinksService.findLinkedPlayers(userId);
+    const links = await this.guardianLinksService.findLinkedPlayers(userId, teamId);
     const canActAsGuardian = links.some((l) => l.playerProfileId === playerProfileId);
     if (canActAsGuardian) return;
 

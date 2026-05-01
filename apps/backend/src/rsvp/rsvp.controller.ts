@@ -28,7 +28,8 @@ export class RsvpController {
   findAll(
     @Param('teamId', ParseUUIDPipe) teamId: string,
     @Param('eventId', ParseUUIDPipe) eventId: string,
+    @Request() req: { user: UserEntity },
   ) {
-    return this.rsvpService.findForEvent(teamId, eventId);
+    return this.rsvpService.findForEvent(teamId, eventId, req.user.id);
   }
 }
