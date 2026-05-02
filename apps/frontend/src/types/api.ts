@@ -1,8 +1,18 @@
-export type Role = 'coach' | 'assistant_coach' | 'team_manager' | 'scorekeeper' | 'player' | 'parent';
+export type Role =
+  | 'coach'
+  | 'assistant_coach'
+  | 'team_manager'
+  | 'scorekeeper'
+  | 'player'
+  | 'parent';
 export type EventType = 'game' | 'practice' | 'meeting' | 'other';
 export type RsvpStatus = 'going' | 'not_going' | 'maybe';
 export type AnnouncementAudience = 'all' | 'players' | 'parents';
-export type NotificationType = 'event_reminder' | 'schedule_change' | 'announcement' | 'score_update';
+export type NotificationType =
+  | 'event_reminder'
+  | 'schedule_change'
+  | 'announcement'
+  | 'score_update';
 export type GameOutcome = 'win' | 'loss' | 'tie';
 
 export interface User {
@@ -51,6 +61,10 @@ export interface TeamEvent {
   notes?: string;
   recurrenceRule?: string;
   parentEventId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  version?: number;
+  warnings?: string[];
 }
 
 export interface PlayerProfile {

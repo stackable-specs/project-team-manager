@@ -1,4 +1,4 @@
-import { delay, http, HttpResponse } from 'msw';
+import { http, HttpResponse, delay } from 'msw';
 import type { Announcement, PlayerProfile, Team, TeamEvent } from '../types/api';
 
 export const mockUser = {
@@ -21,7 +21,12 @@ export const mockTeam: Team = {
 
 export const mockTeams: Team[] = [
   mockTeam,
-  { id: 'team-2', name: 'Lightning Bolts', sport: 'Basketball', createdAt: '2026-01-15T00:00:00.000Z' },
+  {
+    id: 'team-2',
+    name: 'Lightning Bolts',
+    sport: 'Basketball',
+    createdAt: '2026-01-15T00:00:00.000Z',
+  },
 ];
 
 export const mockAnnouncements: Announcement[] = [
@@ -86,7 +91,12 @@ export const mockRoster: PlayerProfile[] = [
     userId: 'user-2',
     jerseyNumber: 10,
     position: 'Forward',
-    user: { id: 'user-2', email: 'alice@example.com', displayName: 'Alice Johnson', createdAt: '2026-01-05T00:00:00.000Z' },
+    user: {
+      id: 'user-2',
+      email: 'alice@example.com',
+      displayName: 'Alice Johnson',
+      createdAt: '2026-01-05T00:00:00.000Z',
+    },
   },
   {
     id: 'pp-2',
@@ -94,7 +104,12 @@ export const mockRoster: PlayerProfile[] = [
     userId: 'user-3',
     jerseyNumber: 5,
     position: 'Midfielder',
-    user: { id: 'user-3', email: 'bob@example.com', displayName: 'Bob Williams', createdAt: '2026-01-06T00:00:00.000Z' },
+    user: {
+      id: 'user-3',
+      email: 'bob@example.com',
+      displayName: 'Bob Williams',
+      createdAt: '2026-01-06T00:00:00.000Z',
+    },
   },
   {
     id: 'pp-3',
@@ -102,7 +117,12 @@ export const mockRoster: PlayerProfile[] = [
     userId: 'user-4',
     jerseyNumber: 1,
     position: 'Goalkeeper',
-    user: { id: 'user-4', email: 'carol@example.com', displayName: 'Carol Davis', createdAt: '2026-01-07T00:00:00.000Z' },
+    user: {
+      id: 'user-4',
+      email: 'carol@example.com',
+      displayName: 'Carol Davis',
+      createdAt: '2026-01-07T00:00:00.000Z',
+    },
   },
 ];
 
@@ -115,7 +135,9 @@ export const authHandlers = {
   loginFailure: http.post('/api/auth/login', () =>
     HttpResponse.json({ message: 'Invalid email or password' }, { status: 401 }),
   ),
-  registerSuccess: http.post('/api/auth/register', () => HttpResponse.json(mockAuthTokens, { status: 201 })),
+  registerSuccess: http.post('/api/auth/register', () =>
+    HttpResponse.json(mockAuthTokens, { status: 201 }),
+  ),
   registerFailure: http.post('/api/auth/register', () =>
     HttpResponse.json({ message: 'Email already in use' }, { status: 409 }),
   ),
@@ -138,8 +160,21 @@ export const teamHandlers = {
 
 export const announcementHandlers = {
   empty: http.get('/api/teams/:teamId/announcements', () => HttpResponse.json([])),
-  withAnnouncements: http.get('/api/teams/:teamId/announcements', () => HttpResponse.json(mockAnnouncements)),
+  withAnnouncements: http.get('/api/teams/:teamId/announcements', () =>
+    HttpResponse.json(mockAnnouncements),
+  ),
 };
+
+export const mockSeasons = [
+  {
+    id: 'season-1',
+    teamId: 'team-1',
+    name: 'Spring 2026',
+    startDate: '2026-03-01',
+    endDate: '2026-06-30',
+    archived: false,
+  },
+];
 
 export const eventHandlers = {
   empty: http.get('/api/teams/:teamId/events', () => HttpResponse.json([])),
@@ -148,6 +183,60 @@ export const eventHandlers = {
     await delay('infinite');
     return HttpResponse.json([]);
   }),
+  create: http.post('/api/teams/:teamId/events', async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    const event = {
+      id: `evt-${Date.now()}`,
+      teamId: 'team-1',
+      seasonId: body.seasonId as string,
+      type: body.type as string,
+      title: body.title as string,
+      startsAt: body.startsAt as string,
+      endsAt: body.endsAt as string | undefined,
+      location: body.location as string | undefined,
+      notes: body.notes as string | undefined,
+      version: 1,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      warnings: [],
+    };
+    return HttpResponse.json(event, { status: 201 });
+  }),
+  update: http.patch('/api/teams/:teamId/events/:id', async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    const updated = {
+      ...mockEvents[0],
+      ...body,
+      warnings: [],
+      version: (body.version as number) + 1,
+    };
+    return HttpResponse.json(updated);
+  }),
+  delete: http.delete(
+    '/api/teams/:teamId/events/:id',
+    () => new HttpResponse(null, { status: 204 }),
+  ),
+  createWithConflict: http.post('/api/teams/:teamId/events', async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    const event = {
+      id: `evt-${Date.now()}`,
+      teamId: 'team-1',
+      seasonId: body.seasonId as string,
+      type: body.type as string,
+      title: body.title as string,
+      startsAt: body.startsAt as string,
+      version: 1,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      warnings: ['Schedule conflict: overlaps with "vs. River FC" on May 3, 2026'],
+    };
+    return HttpResponse.json(event, { status: 201 });
+  }),
+};
+
+export const seasonHandlers = {
+  withSeasons: http.get('/api/teams/:teamId/seasons', () => HttpResponse.json(mockSeasons)),
+  empty: http.get('/api/teams/:teamId/seasons', () => HttpResponse.json([])),
 };
 
 export const rosterHandlers = {
